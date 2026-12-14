@@ -1,0 +1,43 @@
+import axios from 'axios';
+
+const isExtension =
+  typeof window !== 'undefined' && window.location.protocol === 'chrome-extension:';
+
+const api = axios.create({
+  baseURL:
+    import.meta.env.VITE_PERFORMANCE_API_BASE_URL ||
+    (isExtension ? 'http://localhost:8080/api/performance' : '/api/performance'),
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 10000,
+});
+
+export const performanceApi = {
+  submitReview: async (payload) => {
+    const response = await api.post('/reviews', payload);
+    return response.data;
+  },
+
+  getEmployeePerformance: async (employeeId) => {
+    const response = await api.get(`/employees/${employeeId}`);
+    return response.data;
+  },
+
+  getAnalytics: async () => {
+    const response = await api.get('/analytics');
+    return response.data;
+  },
+
+  getDepartmentPerformance: async () => {
+    const response = await api.get('/departments');
+    return response.data;
+  },
+
+  compareEmployees: async (employeeIds = []) => {
+    const params = employeeIds.length > 0 ? { employeeIds: employeeIds.join(',') } : {};
+    const response = await api.get('/compare', { params });
+    return response.data;
+  },
+};
+
