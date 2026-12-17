@@ -6,7 +6,9 @@ const isExtension =
 const api = axios.create({
   baseURL:
     import.meta.env.VITE_PERFORMANCE_API_BASE_URL ||
-    (isExtension ? 'http://localhost:8080/api/performance' : '/api/performance'),
+    (isExtension
+      ? 'http://localhost:8080/api/performance'
+      : 'https://employee-management-extension-rne2.onrender.com/api/performance'),
   headers: {
     'Content-Type': 'application/json',
   },
