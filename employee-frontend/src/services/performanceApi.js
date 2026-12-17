@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { cachedFetch, invalidateCacheByPrefix } from './apiCache';
 
 const isExtension =
   typeof window !== 'undefined' && window.location.protocol === 'chrome-extension:';
@@ -18,22 +19,41 @@ const api = axios.create({
 export const performanceApi = {
   submitReview: async (payload) => {
     const response = await api.post('/reviews', payload);
+    invalidateCacheByPrefix('performance:');
     return response.data;
   },
 
-  getEmployeePerformance: async (employeeId) => {
-    const response = await api.get(`/employees/${employeeId}`);
-    return response.data;
+  getEmployeePerformance: async (employeeId, options = {}) => {
+    return cachedFetch(
+      `performance:employee:${employeeId}`,
+      async () => {
+        const response = await api.get(`/employees/${employeeId}`);
+        return response.data;
+      },
+      options
+    );
   },
 
-  getAnalytics: async () => {
-    const response = await api.get('/analytics');
-    return response.data;
+  getAnalytics: async (options = {}) => {
+    return cachedFetch(
+      'performance:analytics',
+      async () => {
+        const response = await api.get('/analytics');
+        return response.data;
+      },
+      options
+    );
   },
 
-  getDepartmentPerformance: async () => {
-    const response = await api.get('/departments');
-    return response.data;
+  getDepartmentPerformance: async (options = {}) => {
+    return cachedFetch(
+      'performance:departments',
+      async () => {
+        const response = await api.get('/departments');
+        return response.data;
+      },
+      options
+    );
   },
 
   compareEmployees: async (employeeIds = []) => {

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { cachedFetch, invalidateCacheByPrefix } from './apiCache';
 
 const isExtension =
   typeof window !== 'undefined' && window.location.protocol === 'chrome-extension:';
@@ -32,31 +33,50 @@ export function extractApiError(error) {
 }
 
 export const employeeApi = {
-  getAll: async (params = {}) => {
+  getAll: async (params = {}, options = {}) => {
     const query = {};
     if (params.department) query.department = params.department;
     if (params.status) query.status = params.status;
-    const response = await api.get('', { params: query });
-    return response.data;
+    const key = `employees:list:${query.department || 'all'}:${query.status || 'all'}`;
+    return cachedFetch(
+      key,
+      async () => {
+        const response = await api.get('', { params: query });
+        return response.data;
+      },
+      options
+    );
   },
 
-  getById: async (id) => {
-    const response = await api.get(`/${id}`);
-    return response.data;
+  getById: async (id, options = {}) => {
+    return cachedFetch(
+      `employees:detail:${id}`,
+      async () => {
+        const response = await api.get(`/${id}`);
+        return response.data;
+      },
+      options
+    );
   },
 
   create: async (payload) => {
     const response = await api.post('', payload);
+    invalidateCacheByPrefix('employees:');
+    invalidateCacheByPrefix('performance:');
     return response.data;
   },
 
   update: async (id, payload) => {
     const response = await api.put(`/${id}`, payload);
+    invalidateCacheByPrefix('employees:');
+    invalidateCacheByPrefix('performance:');
     return response.data;
   },
 
   remove: async (id) => {
     await api.delete(`/${id}`);
+    invalidateCacheByPrefix('employees:');
+    invalidateCacheByPrefix('performance:');
   },
 
   search: async (keyword) => {
@@ -66,9 +86,15 @@ export const employeeApi = {
     return response.data;
   },
 
-  getStats: async () => {
-    const response = await api.get('/stats');
-    return response.data;
+  getStats: async (options = {}) => {
+    return cachedFetch(
+      'employees:stats',
+      async () => {
+        const response = await api.get('/stats');
+        return response.data;
+      },
+      options
+    );
   },
 };
 
