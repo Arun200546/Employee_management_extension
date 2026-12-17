@@ -1,155 +1,109 @@
-# Employee Management System – Chrome Extension
+# Employee Management System
 
-## Project Overview
+A web-based application for managing employee information and tracking
+employee performance.
 
-The Employee Management System is a web-based employee administration application packaged as a Google Chrome Extension. It helps organizations manage employee information, maintain employee records, track performance reviews and visualize workforce performance through an analytics dashboard.
+## Live Website
 
-The application uses React for the frontend, Spring Boot for backend REST APIs and MySQL for persistent data storage.
+https://employee-hub-system.vercel.app/
 
-The Chrome Extension provides convenient access to the employee management dashboard directly from the Chrome browser.
+## Features
 
----
+- View employee records
+- Add, update, search, and delete employee details
+- View employee statistics
+- Add and view employee performance reviews
+- View performance analytics
+- Compare employee performance
 
-## Key Features
+## Technologies Used
 
-### Employee Management
-- Add employees with automatic unique ID generation (`EMP-000001`, `EMP-000002`, etc.)
-- View employee records and detailed employee modal
-- Edit employee information (with read-only Employee ID)
-- Delete employees with confirmation dialog
-- Search employees by Employee ID, full name, or email
-- Filter by department and employment status (`ACTIVE` / `INACTIVE`)
-- Strict frontend and backend validation (letters-only names, valid email, 10-digit phone, positive salary, department-dependent designations)
+- **Frontend:** React, Vite, Tailwind CSS, Axios
+- **Backend:** Java, Spring Boot, Spring Data JPA
+- **Database:** MySQL
+- **Deployment:** Vercel, Render, Railway
 
-### Performance Management
-- Add employee performance reviews
-- Interactive 1–5 star rating system across five weighted categories:
-  - **Task Completion** (30%)
-  - **Work Quality** (30%)
-  - **Productivity** (20%)
-  - **Communication** (10%)
-  - **Teamwork** (10%)
-- Automatic weighted overall performance score (out of 100) and rating (out of 5)
-- Monthly Review and Quarterly Review options
-- Optional manager comments
-- Preserved historical performance records per employee
-
-### Performance Analytics
-- KPI dashboard (Total Employees, Active Employees, Inactive Employees, Total Departments, Average Performance Rating, Total Performance Reviews)
-- Monthly performance trend (Line Chart)
-- Department distribution (Pie Chart)
-- Employee performance comparison (Horizontal Bar Chart)
-- Active vs Inactive employee distribution (Donut Chart)
-- Performance category averages (Radar Chart)
-- Department average performance comparison (Bar Chart)
-
-### Chrome Extension
-- Manifest V3 (`manifest_version: 3`)
-- Opens the full dashboard in a new Chrome tab on toolbar icon click (no popup)
-- Prevents duplicate dashboard tabs by focusing an already-open tab
-- Communicates with the local Spring Boot backend (`http://localhost:8080`)
-
----
-
-
-
-## Technology Stack
-
-### Frontend
-- React `^19.1.0`
-- Vite `^6.3.5`
-- JavaScript (ES Modules)
-- Tailwind CSS `^4.3.5` (`@tailwindcss/vite`)
-- Axios `^1.22.0`
-- React Router (`react-router-dom` `^7.18.7`, using `HashRouter` for extension compatibility)
-- Lucide React `^1.91.0`
-- Custom SVG/CSS charts (`PerformanceCharts.jsx`)
-
-### Backend
-- Java `21`
-- Spring Boot `3.5.10`
-- Spring Data JPA & Hibernate
-- Spring Boot Validation (Bean Validation)
-- Maven (`mvnw.cmd` wrapper included)
-- REST APIs (`@RestController`, `@RestControllerAdvice`)
-
-### Database
-- MySQL `8` (`employee_management_db` on port `3500`)
-- H2 in-memory database (isolated `test` scope for automated tests)
-
-### Extension
-- Google Chrome Extension (Manifest V3)
-
----
-
-## System Architecture
+## Project Structure
 
 ```text
-+----------------------------------+       HTTP / JSON        +-----------------------------------+       JDBC        +----------------------+
-|  Chrome Extension (Manifest V3)  | -----------------------> |  Spring Boot 3.5.10 REST API      | ----------------> |  MySQL 8             |
-|  React 19 + Vite 6 + Tailwind 4  |   http://localhost:8080  |  /api/employees & /api/performance|   Port 3500       |  employee_management |
-+----------------------------------+                          +-----------------------------------+                   +----------------------+
+Employee-Management-System/
+├── employee-frontend/   # React frontend
+└── employee-backend/    # Spring Boot backend
 ```
 
----
+## Run Locally
 
-## Project Folder Structure
+### Prerequisites
 
-```text
-Employee_management_chrome_extension/
-├── employee-backend/
-│   ├── src/main/java/com/ems/
-│   │   ├── controller/       # EmployeeController, PerformanceController
-│   │   ├── dto/              # Request/Response & Analytics DTOs
-│   │   ├── entity/           # Employee, EmployeePerformance, EmployeeIdSequence, EmploymentStatus
-│   │   ├── exception/        # GlobalExceptionHandler, ApiErrorResponse, custom exceptions
-│   │   ├── repository/       # JPA repositories
-│   │   ├── seed/             # DemoDataSeeder (controlled via app.seed.demo=true)
-│   │   ├── service/          # EmployeeServiceImpl, PerformanceServiceImpl
-│   │   └── validation/       # DepartmentCatalog
-│   ├── src/main/resources/application.properties
-│   └── src/test/             # Unit & integration tests (H2)
-├── employee-frontend/
-│   ├── public/
-│   │   ├── manifest.json     # Chrome Extension Manifest V3
-│   │   ├── background.js     # Service worker for tab management
-│   │   └── icons/            # icon16.png, icon32.png, icon48.png, icon128.png
-│   ├── src/
-│   │   ├── components/       # Layout, EmployeeForm, StarRatingInput, charts/, ui/
-│   │   ├── constants/        # departments.js
-│   │   ├── pages/            # Dashboard, Employees, Add/Edit Employee, Performance, Settings
-│   │   └── services/         # employeeApi.js, performanceApi.js
-│   ├── dist/                 # Production Chrome Extension bundle
-│   ├── package.json
-│   └── vite.config.js
-└── README.md
+- Node.js and npm
+- Java 21
+- Maven
+- MySQL 8
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Arun200546/Employee_management_extension.git
+cd Employee_management_chrome_extension
 ```
 
----
+### 2. Configure the database
 
+Create a MySQL database named `employee_management_db`.
 
-## Future Enhancements
+Configure the backend with your local database connection details using
+environment variables:
 
-- Export employee and performance reports to CSV/PDF
-- Role-based access control and authentication
-- Bulk employee import
-- Custom review period templates
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
 
----
+Do not commit passwords or secret values to GitHub.
 
-## Author Information
+### 3. Run the backend
 
-**Author:** Arun Muthiah P.  
-**Education:** Final Year – B.E. Computer Science and Engineering  
-**Institution:** Government College of Engineering, Srirangam
+```bash
+cd employee-backend
+mvn spring-boot:run
+```
 
----
+The backend runs at `http://localhost:8080` by default.
 
-## Deployment Link
+### 4. Run the frontend
 
-`https://employee-management-extension.vercel.app/`
+Open another terminal:
 
-## License
+```bash
+cd employee-frontend
+npm install
+```
 
-This project is licensed for educational and portfolio demonstration purposes.
+Create a `.env` file inside `employee-frontend`:
 
+```env
+VITE_API_BASE_URL=http://localhost:8080/api/employees
+VITE_PERFORMANCE_API_BASE_URL=http://localhost:8080/api/performance
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Open the local URL shown by Vite (usually `http://localhost:5173`).
+
+## Deployment
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** Railway
+
+The frontend communicates with the Spring Boot backend, which stores and
+retrieves application data from MySQL.
+
+## Author
+
+**Arun Muthiah P**  
+Final Year CSE Student  
+Government College of Engineering, Srirangam
