@@ -9,6 +9,7 @@ import com.ems.entity.EmploymentStatus;
 import com.ems.exception.DuplicateResourceException;
 import com.ems.exception.ResourceNotFoundException;
 import com.ems.repository.EmployeeIdSequenceRepository;
+import com.ems.repository.EmployeePerformanceRepository;
 import com.ems.repository.EmployeeRepository;
 import com.ems.validation.DepartmentCatalog;
 import java.util.LinkedHashMap;
@@ -23,12 +24,15 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final EmployeeIdSequenceRepository sequenceRepository;
+    private final EmployeePerformanceRepository performanceRepository;
 
     public EmployeeServiceImpl(
             EmployeeRepository employeeRepository,
-            EmployeeIdSequenceRepository sequenceRepository) {
+            EmployeeIdSequenceRepository sequenceRepository,
+            EmployeePerformanceRepository performanceRepository) {
         this.employeeRepository = employeeRepository;
         this.sequenceRepository = sequenceRepository;
+        this.performanceRepository = performanceRepository;
     }
 
     @Override
@@ -93,6 +97,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Transactional
     public void deleteEmployee(Long id) {
         Employee existing = findEmployeeOrThrow(id);
+        performanceRepository.deleteByEmployeeId(id);
         employeeRepository.delete(existing);
     }
 

@@ -11,5 +11,7 @@ public interface EmployeePerformanceRepository extends JpaRepository<EmployeePer
     List<EmployeePerformance> findByEmployeeIdOrderByReviewDateAscCreatedAtAsc(Long employeeId);
 
     List<EmployeePerformance> findAllByOrderByReviewDateDescCreatedAtDesc();
+
+    void deleteByEmployeeId(Long employeeId);
 }
 
